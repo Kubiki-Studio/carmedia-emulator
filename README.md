@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="CarMedia Emulator — Kubiki Studio. Три дисплея автомобиля на Mac." width="100%">
+  <img src="docs/banner.svg" alt="CarMedia Emulator от Kubiki Studio: водительский, пассажирский и HUD-дисплеи на Mac." width="100%">
 </p>
 
 <h1 align="center">CarMedia Emulator</h1>
