@@ -1,0 +1,26 @@
+.DS_Store
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+/dist/
+/artifacts/
+*.apk
+*.dmg
+*.img
+*.img.gz
+# Шаблон encryptionkey (стандартный образ из SDK) нужен установщику образа.
+!tools/encryptionkey.img.gz
+*.qcow2
+*.zip
+*.tar.gz
+*.zst
+*.jks
+*.keystore
+*.pem
+*.p12
+*.pk8
+*.key
+*.log
+.env
+.env.*
