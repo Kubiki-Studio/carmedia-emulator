@@ -1,0 +1,57 @@
+<p align="center">
+  <img src="docs/banner.svg" alt="CarMedia Emulator — Kubiki Studio. Три дисплея автомобиля на Mac." width="100%">
+</p>
+
+<h1 align="center">CarMedia Emulator</h1>
+
+<p align="center">Бесплатный macOS-лаунчер для разработки и тестирования приложений на совместимом образе Li Auto / Lixiang. Без аккаунта и оплаты.</p>
+
+<p align="center">
+  <a href="#сборка-и-тесты">Сборка</a> ·
+  <a href="#запуск-с-образом">Запуск</a> ·
+  <a href="CONTRIBUTING.md">Внести вклад</a> ·
+  <a href="SECURITY.md">Безопасность</a> ·
+  <a href="LICENSE">Apache-2.0</a>
+</p>
+
+| Driver | Passenger | HUD |
+| :--- | :--- | :--- |
+| `2880 × 1620` · Android user `0` | `2880 × 1620` · Copilot `21473` | `800 × 320` · проекция |
+
+Каждый дисплей открывается в отдельном окне. Кадры и ввод идут через gRPC Android Emulator. Для локальных инструментов есть отдельный MCP-сервер: выключен по умолчанию, привязан к loopback и требует токен.
+
+> Этот репозиторий содержит исходники лаунчера, а не прошивку. Здесь нет образа Li Auto, заводских APK, Android SDK или дампов. Без совместимого образа можно собрать приложение, запустить UI-превью и выполнить тесты, но нельзя загрузить Android-среду Li Auto.
+
+## Сборка и тесты
+
+Нужен Mac с Apple Silicon и Xcode с **Swift 6.1 или новее**. Само приложение рассчитано на macOS 13+. Для тестов не нужны Android SDK, образ или аккаунт.
+
+```bash
+swift test --package-path apps/CarMediaEmulator
+swift run --package-path apps/CarMediaEmulator CarMediaEmulator
+```
+
+Вторая команда открывает Debug-превью с имитацией готовой среды. Для локальной Release-сборки:
+
+```bash
+./scripts/build-macos-app.sh
+open 'dist/CarMedia Emulator.app'
+```
+
+Скрипт собирает `.app` с локальной ad-hoc подписью. Он не устанавливает приложение и не формирует дистрибутив с образом.
+
+## Запуск с образом
+
+1. Установите **Android Emulator** и **Android SDK Platform-Tools** через [Android Studio SDK Manager](https://developer.android.com/studio/intro/update#sdk-manager).
+2. Установите совместимый ARM64-образ Android Automotive 11 из источника, на использование которого у вас есть разрешение. Лаунчер ищет `system.img` в `system-images/android-30/android-automotive-lixiang/arm64-v8a/` внутри SDK. Нужен **полный** образ со всеми сопутствующими файлами, в том числе `encryptionkey.img`, если его требует сборка гостя.
+3. Откройте `.app`. По умолчанию используется `~/Library/Android/sdk`; существующая полная установка в `~/Library/Application Support/CarMedia Emulator/android-sdk` также поддерживается. Для нестандартного пути задайте `ANDROID_SDK_ROOT` при запуске. Приложение использует AVD `lixiang-a11` и serial `emulator-5554` — освободите этот serial, если он занят другим AVD.
+
+## Внести вклад
+
+Начать можно с документации, тестов или интерфейса — для них образ не нужен. Если хотите изменить формат запуска, дисплейный транспорт, транспорт MCP или поддержку Android-образов, сначала обсудите предложение в Issue. Порядок **fork → ветка → Pull Request → ревью** описан в [CONTRIBUTING.md](CONTRIBUTING.md).
+
+CarMedia Emulator — независимый проект. Названия Li Auto и Lixiang обозначают совместимость и не означают, что производитель поддерживает проект.
+
+## Лицензия
+
+Код и документация проекта распространяются под [Apache License 2.0](LICENSE). Атрибуция сторонних компонентов — в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

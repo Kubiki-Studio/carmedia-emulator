@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" viewBox="0 0 1200 380" role="img" aria-labelledby="title desc">
+  <title id="title">CarMedia Emulator — Kubiki Studio</title>
+  <desc id="desc">A dark instrument panel with coral accents and three stylized automotive displays.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#161c27"/><stop offset="1" stop-color="#0a0e16"/></linearGradient>
+    <linearGradient id="screen" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#242e3f"/><stop offset="1" stop-color="#131b29"/></linearGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#394557" stroke-opacity=".35"/></pattern>
+    <clipPath id="card"><rect width="1200" height="380" rx="26"/></clipPath>
+  </defs>
+  <g clip-path="url(#card)">
+    <rect width="1200" height="380" fill="url(#bg)"/>
+    <path d="M610 0h590v380H525Z" fill="url(#grid)"/>
+    <path d="M600 0h2l-85 380h-2Z" fill="#344053"/>
+    <path d="M56 52h26v5H56zm0 10h16v5H56zm0 10h23v5H56z" fill="#ff786a"/>
+    <g font-family="system-ui, -apple-system, sans-serif">
+      <text x="97" y="72" fill="#f3f5f8" font-size="17" font-weight="700" letter-spacing="3">KUBIKI STUDIO</text>
+      <text x="54" y="177" fill="#f3f5f8" font-size="79" font-weight="750" letter-spacing="-4">CarMedia</text>
+      <text x="54" y="252" fill="#ff8e83" font-size="79" font-weight="750" letter-spacing="-4">Emulator</text>
+      <text x="58" y="306" fill="#afbdd0" font-size="21">Automotive Android on your Mac</text>
+    </g>
+    <g fill="url(#screen)" stroke="#536178" stroke-width="2">
+      <rect x="747" y="61" width="163" height="70" rx="13"/>
+      <rect x="604" y="151" width="280" height="151" rx="18"/>
+      <rect x="902" y="151" width="242" height="151" rx="18"/>
+    </g>
+    <g stroke="#ff786a" stroke-width="3" fill="none" stroke-linecap="round">
+      <path d="M794 106a35 35 0 0 1 69 0m-34 0 17-17"/>
+      <path d="M702 248a46 46 0 1 1 77 0m-39-31 28-24"/>
+      <path d="M962 260h16m10 0h16m10 0h16"/>
+    </g>
+    <g fill="#aab9cf" font-family="monospace" font-size="13" letter-spacing="2">
+      <text x="620" y="176">01 / DRIVER</text><text x="918" y="176">02 / PASSENGER</text><text x="929" y="104">03 / HUD</text>
+    </g>
+    <g fill="#3a485e"><rect x="933" y="194" width="59" height="46" rx="8"/><rect x="999" y="194" width="59" height="46" rx="8"/><rect x="1065" y="194" width="48" height="46" rx="8"/></g>
+    <path d="M623 272h241m57 0h204" stroke="#536178" stroke-width="2"/>
+  </g>
+</svg>
