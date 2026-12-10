@@ -101,6 +101,7 @@ if [[ $action != build-r113 ]]; then
   fi
 
   [[ -f build/envsetup.sh ]] || die 'AOSP checkout incomplete. Run sync first.'
+  "$root/scripts/apply-aaos11-patches.sh" "$PWD"
   product_dir=device/kubiki/aaos11
   if [[ -e $product_dir || -L $product_dir ]]; then
     if [[ ! -d $product_dir || -L $product_dir ]] || ! diff -qr "$root/android/aaos11" "$product_dir"; then
@@ -108,7 +109,7 @@ if [[ $action != build-r113 ]]; then
     fi
   else
     mkdir -p -- "$product_dir"
-    cp -- "$root/android/aaos11/"*.mk "$product_dir/"
+    cp -R -- "$root/android/aaos11/." "$product_dir/"
   fi
   target=carmedia_aaos11_arm64-userdebug
 else

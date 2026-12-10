@@ -1,0 +1,34 @@
+diff --git a/automotive/vehicle/2.0/default/impl/vhal_v2_0/EmulatedVehicleHal.cpp b/automotive/vehicle/2.0/default/impl/vhal_v2_0/EmulatedVehicleHal.cpp
+--- a/automotive/vehicle/2.0/default/impl/vhal_v2_0/EmulatedVehicleHal.cpp
++++ b/automotive/vehicle/2.0/default/impl/vhal_v2_0/EmulatedVehicleHal.cpp
+@@ -348,12 +348,29 @@ std::vector<VehiclePropValue> EmulatedVehicleHal::getAllProperties() const  {
+     return mPropStore->readAllValues();
+ }
+ 
++// carmedia: сравнение значений сигнала без учёта времени и порядкового номера.
++static bool carmediaSameRawValue(const VehiclePropValue::RawValue& a,
++                                 const VehiclePropValue::RawValue& b) {
++    return a.int32Values == b.int32Values && a.floatValues == b.floatValues &&
++           a.int64Values == b.int64Values && a.bytes == b.bytes &&
++           a.stringValue == b.stringValue;
++}
++
+ void EmulatedVehicleHal::onPropertyValue(const VehiclePropValue& value, bool updateStatus) {
+     VehiclePropValuePtr updatedPropValue = getValuePool()->obtain(value);
+ 
++    // carmedia: событие только на изменение. VehiclePropertyStore::writeValue отвечает true и на
++    // запись байт в байт того же самого значения, поэтому оболочка, переписывающая свои сигналы
++    // по кругу, порождала лишние события.
++    // Изменения статуса по-прежнему считаются событиями.
++    auto before = mPropStore->readValueOrNull(*updatedPropValue);
++    const bool changed = before == nullptr ||
++                         !carmediaSameRawValue(before->value, updatedPropValue->value) ||
++                         before->status != updatedPropValue->status;
++
+     if (mPropStore->writeValue(*updatedPropValue, updateStatus)) {
+         getEmulatorOrDie()->doSetValueFromClient(*updatedPropValue);
+-        doHalEvent(std::move(updatedPropValue));
++        if (changed) doHalEvent(std::move(updatedPropValue));
+     }
+ }
+ 

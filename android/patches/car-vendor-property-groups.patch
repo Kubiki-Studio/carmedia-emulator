@@ -1,0 +1,15 @@
+diff --git a/service/src/com/android/car/hal/PropertyHalServiceIds.java b/service/src/com/android/car/hal/PropertyHalServiceIds.java
+--- a/service/src/com/android/car/hal/PropertyHalServiceIds.java
++++ b/service/src/com/android/car/hal/PropertyHalServiceIds.java
+@@ -619,7 +619,10 @@ public class PropertyHalServiceIds {
+     }
+ 
+     private static boolean isVendorProperty(int propId) {
+-        return (propId & VehiclePropertyGroup.MASK) == VehiclePropertyGroup.VENDOR;
++        int group = propId & VehiclePropertyGroup.MASK;
++        // carmedia: свойства головы Lixiang идут в собственной группе 0x60000000,
++        // AOSP считает её неизвестной и прячет их от приложений. Разрешаем как вендорные.
++        return group == VehiclePropertyGroup.VENDOR || group == 0x60000000 || group == 0x40000000;
+     }
+     /**
+      * Check if property ID is in the list of known IDs that PropertyHalService is interested it.

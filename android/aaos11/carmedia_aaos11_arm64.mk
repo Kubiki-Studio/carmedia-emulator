@@ -17,6 +17,7 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/emulator_vendor.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/board/emulator_arm64/device.mk)
 PRODUCT_ARTIFACT_PATH_REQUIREMENT_ALLOWED_LIST += root/init.zygote64.rc
 PRODUCT_PACKAGES += android.hardware.configstore@1.1-service
+PRODUCT_PACKAGES += LiMeshBridge
 EMULATOR_VENDOR_NO_SOUND := true
 
 PRODUCT_NAME := carmedia_aaos11_arm64

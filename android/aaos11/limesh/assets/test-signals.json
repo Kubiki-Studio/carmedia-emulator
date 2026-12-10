@@ -1,0 +1,20 @@
+{
+  "Vehicle": {
+    "type": "branch",
+    "children": {
+      "AmbientAirTemperature": { "type": "sensor", "datatype": "float", "unit": "celsius", "default": 21.5 },
+      "XCU": {
+        "type": "branch",
+        "children": {
+          "VehSpd": { "type": "sensor", "datatype": "float", "unit": "km/h", "default": 0 }
+        }
+      },
+      "Cabin": {
+        "type": "branch",
+        "children": {
+          "TotalOdometer": { "type": "sensor", "datatype": "float", "unit": "km", "default": 0 }
+        }
+      }
+    }
+  }
+}
