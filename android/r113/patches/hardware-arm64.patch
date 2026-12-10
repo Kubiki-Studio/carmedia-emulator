@@ -1,0 +1,59 @@
+diff --git a/audio/common/all-versions/default/service/Android.bp b/audio/common/all-versions/default/service/Android.bp
+index 3e8b715..265cfed 100644
+--- a/audio/common/all-versions/default/service/Android.bp
++++ b/audio/common/all-versions/default/service/Android.bp
+@@ -8,7 +8,7 @@ cc_binary {
+     // location for init to start it and the build system does not support
+     // having two binaries installable to the same location even if they are
+     // not installed in the same build.
+-    compile_multilib: "32",
++    compile_multilib: "first", // carmedia: было "32"
+     srcs: ["service.cpp"],
+ 
+     cflags: [
+diff --git a/camera/provider/2.4/default/Android.bp b/camera/provider/2.4/default/Android.bp
+index 627ddf4..023cef0 100644
+--- a/camera/provider/2.4/default/Android.bp
++++ b/camera/provider/2.4/default/Android.bp
+@@ -169,7 +169,7 @@ cc_defaults {
+ cc_binary {
+     name: "android.hardware.camera.provider@2.4-service",
+     defaults: ["camera_service_defaults"],
+-    compile_multilib: "32",
++    compile_multilib: "first", // carmedia: было "32"
+     init_rc: ["android.hardware.camera.provider@2.4-service.rc"],
+ }
+ 
+@@ -184,7 +184,7 @@ cc_binary {
+     name: "android.hardware.camera.provider@2.4-service-lazy",
+     overrides: ["android.hardware.camera.provider@2.4-service"],
+     defaults: ["camera_service_defaults"],
+-    compile_multilib: "32",
++    compile_multilib: "first", // carmedia: было "32"
+     init_rc: ["android.hardware.camera.provider@2.4-service-lazy.rc"],
+     cflags: ["-DLAZY_SERVICE"],
+ }
+@@ -204,7 +204,7 @@ cc_binary {
+     proprietary: true,
+     relative_install_path: "hw",
+     srcs: ["external-service.cpp"],
+-    compile_multilib: "32",
++    compile_multilib: "first", // carmedia: было "32"
+     init_rc: ["android.hardware.camera.provider@2.4-external-service.rc"],
+     shared_libs: [
+         "android.hardware.camera.common@1.0",
+diff --git a/compatibility_matrices/compatibility_matrix.3.xml b/compatibility_matrices/compatibility_matrix.3.xml
+index 5888ab9..b40fdfe 100644
+--- a/compatibility_matrices/compatibility_matrix.3.xml
++++ b/compatibility_matrices/compatibility_matrix.3.xml
+@@ -248,7 +248,9 @@
+             <instance>default</instance>
+         </interface>
+     </hal>
+-    <hal format="hidl" optional="false">
++    <!-- carmedia (круг 96c): omx необязателен, как в матрицах 4 и 5. Служба только 32-битная,
++         в 64-битный образ carmedia не попадает, см. patch-r96-audio.py и patch-r96c-omx-matrix.py. -->
++    <hal format="hidl" optional="true">
+         <name>android.hardware.media.omx</name>
+         <version>1.0</version>
+         <interface>

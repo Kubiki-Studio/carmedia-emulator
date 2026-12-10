@@ -1,0 +1,115 @@
+diff --git a/car-lib/src/android/car/media/CarAudioManager.java b/car-lib/src/android/car/media/CarAudioManager.java
+index 9f57617..6d6d51d 100644
+--- a/car-lib/src/android/car/media/CarAudioManager.java
++++ b/car-lib/src/android/car/media/CarAudioManager.java
+@@ -243,6 +243,16 @@ public final class CarAudioManager extends CarManagerBase {
+         return getGroupVolume(PRIMARY_AUDIO_ZONE, groupId);
+     }
+ 
++    // carmedia: заглушки методов CarAudioManager головы Lixiang (закрывающая скобка ниже — от исходного метода)
++    /** @hide */ public int getGroupDefaultVolume(int groupId) { return getGroupVolume(groupId); }
++    /** @hide */ public boolean isGroupMute(int groupId) { return false; }
++    /** @hide */ public boolean isVolumeProcessorActive(int zoneId) { return false; }
++    /** @hide */ public int setGroupMute(int groupId, boolean mute) { return 0; }
++    /** @hide */ public int setSeatVibrationEnable(boolean enable) { return 0; }
++    /** @hide */ public int setSoundFxZone(int zone) { return 0; }
++    /** @hide */ public void setVolumeProcessorActive(int zoneId, boolean active) {
++    }
++
+     /**
+      * Returns the current volume index for a volume group.
+      *
+@@ -699,4 +709,93 @@ public final class CarAudioManager extends CarManagerBase {
+          */
+         public void onMasterMuteChanged(int zoneId, int flags) {}
+     }
++
++    /**
++     * @hide
++     * carmedia (круг 62): добавка Lixiang. Включает зависимость громкости от скорости движения.
++     * В эмуляторе усилителя нет, поэтому просто отвечаем успехом.
++     */
++    public int setSoundSpeedEnable(boolean enable) {
++        android.util.Log.d("carmedia", "setSoundSpeedEnable(" + enable + ") - без эффекта");
++        return 0;
++    }
++
++    /**
++     * @hide
++     * carmedia (круг 69): добавка Lixiang. На машине переключает режим звукового эффекта.
++     * Без него com.chehejia.car.carsettings падает на восстановлении настроек:
++     * NoSuchMethodError setSoundFxMode(I)I в SoundEffectSetting.handleChangeSetting,
++     * и весь дальнейший список системных настроек остаётся невосстановленным.
++     * Усилителя в эмуляторе нет, отвечаем успехом.
++     */
++    public int setSoundFxMode(int mode) {
++        android.util.Log.d("carmedia", "setSoundFxMode(" + mode + ") - без эффекта");
++        return 0;
++    }
++
++    /**
++     * @hide
++     * carmedia (круг 69): добавка Lixiang, настройка эквалайзера (тип полосы, значение).
++     * Следующий пункт того же цикла восстановления, что и setSoundFxMode:
++     * EqualizerSetting.handleChangeSetting и EqualizerCustomSetting.handleChangeSetting.
++     * Эквалайзера в эмуляторе нет, отвечаем успехом.
++     */
++    public int setEqualizer(int type, int value) {
++        android.util.Log.d("carmedia", "setEqualizer(" + type + ", " + value + ") - без эффекта");
++        return 0;
++    }
++
++    /**
++     * @hide
++     * carmedia (круг 69): добавка Lixiang, громкость сигнала парктроника.
++     * Вызывающих внутри ChjCarSettings не нашлось, метод объявлен переходником
++     * liauto.car.compact.audio.CarAudioAPI. Кладём заглушку за компанию.
++     */
++    public int setRadarVolumeLevel(int level) {
++        android.util.Log.d("carmedia", "setRadarVolumeLevel(" + level + ") - без эффекта");
++        return 0;
++    }
++
++    /**
++     * @hide
++     * carmedia (круг 69): добавка Lixiang, состояние отладочной записи звука QXDM.
++     * Путь пользовательский: com.chehejia.car.carsettings.presentation.dialog.LogDialog.initView.
++     * Записи нет, отвечаем нулём (выключено) - тем же значением, что отдаёт сам CarAudioAPI,
++     * когда менеджера нет.
++     */
++    public int getQXDMDebugState(int type) {
++        return 0;
++    }
++
++    /**
++     * @hide
++     * carmedia (круг 69): добавка Lixiang, включение отладочной записи звука QXDM.
++     * Путь пользовательский: LogDialog.onClick. Записывать нечем, отвечаем успехом.
++     */
++    public int setQXDMDebugState(int type, int state, int extra) {
++        android.util.Log.d("carmedia", "setQXDMDebugState(" + type + ", " + state + ", " + extra + ") - без эффекта");
++        return 0;
++    }
++
++    /**
++     * @hide
++     * carmedia (круг 69): добавка Lixiang, снятие диагностического журнала звука.
++     * Путь пользовательский: CommonSecondMenuPresenter.countingTopTaps (много нажатий по шапке).
++     * Снимать нечего, отвечаем успехом.
++     */
++    public int startDiagLogCaptureFromCustom() {
++        android.util.Log.d("carmedia", "startDiagLogCaptureFromCustom() - без эффекта");
++        return 0;
++    }
++
++    /**
++     * @hide
++     * carmedia (круг 69): добавка Lixiang, число каналов воспроизведения.
++     * Сегодня это не падение: liauto.car.compact.audio.CarAudioAPI.isDOLBY заворачивает вызов в
++     * catch (Throwable). Заглушка нужна, чтобы вместо перехваченной ошибки шёл честный ответ.
++     * Два канала это обычное стерео, isDOLBY сравнивает с > 2 и вернёт false, как и сейчас.
++     */
++    public int getPlaybackChannelNum() {
++        return 2;
++    }
+ }

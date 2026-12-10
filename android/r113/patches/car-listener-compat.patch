@@ -1,0 +1,23 @@
+diff --git a/car-lib/src/com/android/car/internal/CarRatedFloatListeners.java b/car-lib/src/com/android/car/internal/CarRatedFloatListeners.java
+--- a/car-lib/src/com/android/car/internal/CarRatedFloatListeners.java
++++ b/car-lib/src/com/android/car/internal/CarRatedFloatListeners.java
+@@ -78,6 +78,19 @@ public class CarRatedFloatListeners<T> {
+         return mListenersToRate.isEmpty();
+     }
+ 
++    private int mCarmediaFlag;
++
++    /** @hide Compatibility overload that retains the caller's flag. */
++    public boolean addAndUpdateRate(T listener, float updateRate, int flag) {
++        mCarmediaFlag = flag;
++        return addAndUpdateRate(listener, updateRate);
++    }
++
++    /** @hide Returns the last flag passed to the compatibility overload. */
++    public int getFlag() {
++        return mCarmediaFlag;
++    }
++
+     /**
+      * Add given listener to the list and update rate if necessary.
+      *

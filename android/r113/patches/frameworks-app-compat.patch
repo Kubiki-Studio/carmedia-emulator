@@ -1,0 +1,141 @@
+diff --git a/core/java/android/app/Dialog.java b/core/java/android/app/Dialog.java
+index 5e05506e..cb9befe4 100644
+--- a/core/java/android/app/Dialog.java
++++ b/core/java/android/app/Dialog.java
+@@ -1411,4 +1411,6 @@ public class Dialog implements DialogInterface, Window.Callback,
+             }
+         }
+     }
++
++    /** @hide */ public void setDynamicAnimatorEnabled(boolean enabled) {} // carmedia:
+ }
+diff --git a/core/java/android/app/Notification.java b/core/java/android/app/Notification.java
+index 132afabe..f2a2aaf9 100644
+--- a/core/java/android/app/Notification.java
++++ b/core/java/android/app/Notification.java
+@@ -3434,6 +3434,11 @@ public class Notification implements Parcelable
+      * </pre>
+      */
+     public static class Builder {
++        // carmedia: настройки heads-up головы Lixiang, в эмуляторе без эффекта
++        /** @hide */ public Builder setForceShowDetail(boolean force) { return this; }
++        /** @hide */ public Builder setHeadsUpDuration(int durationMs) { return this; }
++        /** @hide */ public Builder setHeadsUpOnly(boolean only) { return this; }
++        /** @hide */ public Builder setShowHeadsUpInAllGear(boolean show) { return this; }
+         /**
+          * @hide
+          */
+@@ -6712,6 +6717,9 @@ public class Notification implements Parcelable
+      * @see Notification#bigContentView
+      */
+     public static class BigPictureStyle extends Style {
++        // carmedia: добавки Lixiang
++        /** @hide */ public BigPictureStyle setBigPictureResId(int resId) { return this; }
++        /** @hide */ public BigPictureStyle setShowTitle(boolean show) { return this; }
+         private Bitmap mPicture;
+         private Icon mBigLargeIcon;
+         private boolean mBigLargeIconSet = false;
+diff --git a/core/java/android/hardware/display/DisplayManager.java b/core/java/android/hardware/display/DisplayManager.java
+index cfacd5d9..42d8be67 100644
+--- a/core/java/android/hardware/display/DisplayManager.java
++++ b/core/java/android/hardware/display/DisplayManager.java
+@@ -968,4 +968,6 @@ public final class DisplayManager {
+          */
+         String KEY_HIGH_REFRESH_RATE_BLACKLIST = "high_refresh_rate_blacklist";
+     }
++
++    /** @hide */ public void setTemporaryBrightnessForDisplay(float brightness, int displayId) { setTemporaryBrightness(brightness); } // carmedia:
+ }
+diff --git a/core/java/android/net/EthernetManager.java b/core/java/android/net/EthernetManager.java
+index d975017f..aaf5aa42 100644
+--- a/core/java/android/net/EthernetManager.java
++++ b/core/java/android/net/EthernetManager.java
+@@ -292,4 +292,8 @@ public class EthernetManager {
+         }
+         return new TetheredInterfaceRequest(mService, cbInternal);
+     }
++
++    // carmedia: правила P2P головы Lixiang, в эмуляторе нет
++    /** @hide */ public boolean setF8155P2pRule(boolean enable, String a, String b) { return false; }
++    /** @hide */ public boolean setR8155P2pRule(boolean enable, String a) { return false; }
+ }
+diff --git a/core/java/android/view/Surface.java b/core/java/android/view/Surface.java
+index 4e07a5f5..96ac4d86 100644
+--- a/core/java/android/view/Surface.java
++++ b/core/java/android/view/Surface.java
+@@ -1048,4 +1048,15 @@ public class Surface implements Parcelable {
+             return mIsWideColorGamut;
+         }
+     }
++
++    /**
++     * @hide
++     * carmedia (круг 62): добавка Lixiang. На машине просит систему держать заданную частоту кадров
++     * для этой поверхности, второй аргумент - имя запрашивающего. У нас частотой никто не управляет,
++     * поэтому только отмечаемся в журнале. Без метода com.lixiang.eid падает в
++     * EidEventServer.onSurfaceChange, и трёхмерная машина не рисуется.
++     */
++    public void setDesiredFps(int fps, String requester) {
++        android.util.Log.d("carmedia", "setDesiredFps(" + fps + ", " + requester + ") - без эффекта");
++    }
+ }
+diff --git a/graphics/java/android/graphics/SurfaceTexture.java b/graphics/java/android/graphics/SurfaceTexture.java
+index 228d03a1..c8aeef0b 100644
+--- a/graphics/java/android/graphics/SurfaceTexture.java
++++ b/graphics/java/android/graphics/SurfaceTexture.java
+@@ -423,4 +423,15 @@ public class SurfaceTexture {
+     private native int nativeAttachToGLContext(int texName);
+     private native void nativeRelease();
+     private native boolean nativeIsReleased();
++
++    /**
++     * @hide
++     * carmedia (круг 62): добавка Lixiang. На машине просит систему держать заданную частоту кадров
++     * для этой поверхности, второй аргумент - имя запрашивающего. У нас частотой никто не управляет,
++     * поэтому только отмечаемся в журнале. Без метода com.lixiang.eid падает в
++     * EidEventServer.onSurfaceChange, и трёхмерная машина не рисуется.
++     */
++    public void setDesiredFps(int fps, String requester) {
++        android.util.Log.d("carmedia", "setDesiredFps(" + fps + ", " + requester + ") - без эффекта");
++    }
+ }
+diff --git a/media/java/android/media/AudioManager.java b/media/java/android/media/AudioManager.java
+index 3ac71b2c..58cdc435 100755
+--- a/media/java/android/media/AudioManager.java
++++ b/media/java/android/media/AudioManager.java
+@@ -6256,4 +6256,8 @@ public class AudioManager {
+             return mHandler;
+         }
+     }
++
++    // carmedia: громкость A2DP головы Lixiang сводится к обычной
++    /** @hide */ public int getStreamVolumeFromA2dp(int streamType, int device) { return getStreamVolume(streamType); }
++    /** @hide */ public void setStreamVolumeToA2dp(int streamType, int index, int flags, int device) { setStreamVolume(streamType, index, flags); }
+ }
+diff --git a/telephony/java/android/telephony/TelephonyManager.java b/telephony/java/android/telephony/TelephonyManager.java
+index 10c3e6db..ae46bbdd 100644
+--- a/telephony/java/android/telephony/TelephonyManager.java
++++ b/telephony/java/android/telephony/TelephonyManager.java
+@@ -13558,4 +13558,22 @@ public class TelephonyManager {
+             return true;
+         }
+     }
++
++    /**
++     * @hide
++     * carmedia (круг 69): добавка Lixiang. На машине делает активным слот SIM с этим номером
++     * (нумерация с единицы) и возвращает номер ставшего активным слота.
++     * Без метода com.chehejia.car.carsettings падает при смене оператора:
++     * NoSuchMethodError setActiveSimSlot(I)I в DeviceInfoUtil.setActiveSim, вызов из
++     * OperatorSetting.lambda$changeOperator$1.
++     * Модема в эмуляторе нет, поэтому отвечаем нулём: "ни один слот не активен". Вызывающий код
++     * сверяет ответ с запрошенным слотом (setActiveSim(...) - 1 != i), не совпадает - перечитывает
++     * текущее значение оператора и останавливается, не уходя в ветку VssApiImp.activeSim().
++     * Ноль это же значение, которое сам DeviceInfoUtil.setActiveSim отдаёт, когда TelephonyManager
++     * в системе отсутствует.
++     */
++    public int setActiveSimSlot(int slotIndex) {
++        android.util.Log.d("carmedia", "setActiveSimSlot(" + slotIndex + ") - модема нет, возвращаю 0");
++        return 0;
++    }
+ }

@@ -1,0 +1,59 @@
+diff --git a/core/java/android/view/SurfaceView.java b/core/java/android/view/SurfaceView.java
+index f937bc9e..88410d28 100644
+--- a/core/java/android/view/SurfaceView.java
++++ b/core/java/android/view/SurfaceView.java
+@@ -1436,6 +1436,14 @@ public class SurfaceView extends View implements ViewRootImpl.SurfaceChangedCall
+         updateBackgroundColor(mTmpTransaction).apply();
+     }
+ 
++    /** @hide */ public void setResizeBackgroundColor(SurfaceControl.Transaction t, int bgColor) { // carmedia: A12 API (закрывающая скобка ниже — от исходного метода)
++        if (mBackgroundControl == null) {
++            return;
++        }
++        mBackgroundColor = bgColor;
++        updateBackgroundColor(t);
++    }
++
+     @UnsupportedAppUsage
+     private final SurfaceHolder mSurfaceHolder = new SurfaceHolder() {
+         private static final String LOG_TAG = "SurfaceHolder";
+@@ -1885,4 +1893,19 @@ public class SurfaceView extends View implements ViewRootImpl.SurfaceChangedCall
+             });
+         }
+     }
++
++    // carmedia: тени SurfaceView головы Lixiang, в эмуляторе без эффекта
++    /** @hide */ public void setShadowRadius(float radius) {}
++    /** @hide */ public void setShadowSettings(int color, int flags, float radius, float dx, float dy, float alpha) {}
++
++    /**
++     * @hide
++     * carmedia (круг 62): добавка Lixiang. На машине просит систему держать заданную частоту кадров
++     * для этой поверхности, второй аргумент - имя запрашивающего. У нас частотой никто не управляет,
++     * поэтому только отмечаемся в журнале. Без метода com.lixiang.eid падает в
++     * EidEventServer.onSurfaceChange, и трёхмерная машина не рисуется.
++     */
++    public void setDesiredFps(int fps, String requester) {
++        android.util.Log.d("carmedia", "setDesiredFps(" + fps + ", " + requester + ") - без эффекта");
++    }
+ }
+diff --git a/core/java/android/view/TextureView.java b/core/java/android/view/TextureView.java
+index 277b872a..11d6de9d 100644
+--- a/core/java/android/view/TextureView.java
++++ b/core/java/android/view/TextureView.java
+@@ -859,4 +859,15 @@ public class TextureView extends View {
+ 
+     private static native boolean nLockCanvas(long nativeWindow, Canvas canvas, Rect dirty);
+     private static native void nUnlockCanvasAndPost(long nativeWindow, Canvas canvas);
++
++    /**
++     * @hide
++     * carmedia (круг 62): добавка Lixiang. На машине просит систему держать заданную частоту кадров
++     * для этой поверхности, второй аргумент - имя запрашивающего. У нас частотой никто не управляет,
++     * поэтому только отмечаемся в журнале. Без метода com.lixiang.eid падает в
++     * EidEventServer.onSurfaceChange, и трёхмерная машина не рисуется.
++     */
++    public void setDesiredFps(int fps, String requester) {
++        android.util.Log.d("carmedia", "setDesiredFps(" + fps + ", " + requester + ") - без эффекта");
++    }
+ }

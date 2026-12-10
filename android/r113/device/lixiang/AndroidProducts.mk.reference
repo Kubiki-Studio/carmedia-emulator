@@ -1,0 +1,5 @@
+PRODUCT_MAKEFILES := \
+    $(LOCAL_DIR)/carmedia_car_arm64.mk
+
+COMMON_LUNCH_CHOICES := \
+    carmedia_car_arm64-userdebug

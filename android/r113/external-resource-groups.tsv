@@ -1,0 +1,5 @@
+# Count	SHA-256 of sorted file inventory	Pattern relative to device/carmedia/lixiang
+6	84a7ebac23c1e9ef090e6a41dd5f465093a434859bcd1250fb718ac8e56c5bea	fonts/*.ttf
+105	98463b6a62bce95777cbd79c83b9d58573f6b5bb3249a6b318402ab6235a398a	lib64/car/*.so
+2806	4653e3a7c398535e8df16e18e2d6d6c42e8563e033a41e8c556aa9bf9f8356a3	etc/voice/
+770	30e1e9dc60476f35949f1b85e42c3eb750ef29e059bf3cfb1af6823fe720fefe	media/theme/logo/

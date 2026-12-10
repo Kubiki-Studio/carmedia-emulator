@@ -1,0 +1,2 @@
+# SPDX-License-Identifier: Apache-2.0
+allow system_app datacollection_service:service_manager { add find };

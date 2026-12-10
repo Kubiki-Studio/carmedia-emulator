@@ -1,0 +1,225 @@
+# carmedia: образ эмулятора Android Automotive 11 с оболочкой головы Lixiang (HU_SS2MAXF).
+# Собран как sdk_phone_arm64 (плата emulator_arm64: динамические разделы и образы для QEMU,
+# у aosp_car_arm64 плата generic_arm64 без них, эмулятор такое не грузит) плюс car-часть из
+# device/generic/car/emulator, приложения главного экрана машины, подписанные платформенным
+# ключом сборки, их shared-библиотеки и списки priv-app разрешений.
+# Сначала наш оверлей (config_* как у головы), потом car-оверлей AOSP
+PRODUCT_PACKAGE_OVERLAYS := device/carmedia/lixiang/overlay device/generic/car/common/overlay
+# Как на машине: списки priv-app разрешений приложений головы не полны, в режиме enforce
+# PermissionManagerService роняет system_server на systemReady, в режиме log только пишет в logcat.
+# Стоит ДО inherit-product: goldfish/vendor.mk задаёт enforce, а в build.prop побеждает первое значение.
+PRODUCT_PROPERTY_OVERRIDES += ro.control_privapp_permissions=log
+# Опознание платформы головы: LiSystemUI (верхний бар) стартует MainDisplaySystemUI только если
+# ro.build.product начинается с HU_SS2, ro.boot.board.platform содержит SS2MAX и ro.boot.position.type = F.
+# Общие параметры совместимости платформы, без идентификаторов автомобиля.
+PRODUCT_PROPERTY_OVERRIDES += \
+    ro.build.product=HU_SS2MAXF \
+    ro.boot.board.platform=SS2MAX \
+    ro.boot.board.type=C1_HU_SS2MAXF \
+    ro.boot.board.SSVersion=SS20 \
+    ro.boot.board.SOCAmount=2 \
+    ro.boot.position.type=F \
+    persist.domain=hu-f
+# Как на машине: водитель это user 0 (copilot 21473), а не user 10 headless-режима AAOS; сайдбар биндит
+# службы как user 0. car.mk задаёт true в PRODUCT_SYSTEM_DEFAULT_PROPERTIES, первое значение побеждает.
+PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
+    ro.fw.mu.headless_system_user=false \
+    android.car.number_pre_created_users=0 \
+    android.car.number_pre_created_guests=0
+EMULATOR_VENDOR_NO_SENSORS := true
+$(call inherit-product, device/generic/car/emulator/aosp_car_emulator.mk)
+# Вместо sdk_phone_arm64.mk та же цепочка, но только 64 бита (core_64_bit_only): Apple Silicon не
+# исполняет 32-битный ARM, и exec boringssl_self_test32 с reboot_on_failure ронял загрузку.
+QEMU_USE_SYSTEM_EXT_PARTITIONS := true
+PRODUCT_USE_DYNAMIC_PARTITIONS := true
+$(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/mainline_system.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/handheld_system_ext.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/telephony_system_ext.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/aosp_product.mk)
+$(call inherit-product-if-exists, device/generic/goldfish/arm64-vendor.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/emulator_vendor.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/board/emulator_arm64/device.mk)
+$(call inherit-product, sdk/build/product_sdk.mk)
+$(call inherit-product, development/build/product_sdk.mk)
+PRODUCT_ARTIFACT_PATH_REQUIREMENT_ALLOWED_LIST += root/init.zygote64.rc
+# carmedia (круг 98): часовой пояс хоста (qemu.timezone -> persist.sys.timezone), см. init/carmedia-timezone.rc
+PRODUCT_COPY_FILES += device/carmedia/lixiang/init/carmedia-timezone.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/carmedia-timezone.rc
+# Манифест goldfish объявляет android.hardware.configstore 1.1, а base_vendor.mk ставит службу только при
+# PRODUCT_SHIPPING_API_LEVEL <= 29. Без неё SurfaceFlinger ждёт ISurfaceFlingerConfigs вечно, Watchdog
+# убивает system_server по кругу и загрузка не завершается.
+PRODUCT_PACKAGES += android.hardware.configstore@1.1-service
+EMULATOR_VENDOR_NO_SOUND := true
+
+PRODUCT_NAME := carmedia_car_arm64
+PRODUCT_DEVICE := emulator64_arm64
+# carmedia (круг 61): производитель должен быть ровно LI_AUTO.
+# Нативная проверка li::ssai::edge::platform::check в libssai_common.so принимает только
+# "LI_AUTO" или "LEADING_IDEAL" и при любом другом значении вызывает abort(). Из-за этого
+# рендерер трёхмерной машины com.lixiang.eid падал в цикле каждые две секунды, а карточка в левой
+# панели вечно показывала Loading. В настоящей машине LI_AUTO стоит во всех разделах.
+PRODUCT_MANUFACTURER := LI_AUTO
+PRODUCT_BRAND := LI_AUTO
+PRODUCT_MODEL := CarMedia Playground (Lixiang L7 HU)
+
+PRODUCT_PACKAGES += \
+    LiSideBarFront \
+    LiSystemUI \
+    Launcher8155F \
+    NavigationBar \
+    LiCarSystemUI \
+    SystemWidgets \
+    mindui-res \
+    RustUIResourceService \
+    VehicleCentreService \
+    CarControlService \
+    ChjCarSettings \
+    LassServer \
+    VehicleHealth \
+    WeatherServer \
+    ChjTeeProxy \
+    DataCenter \
+    VehicleConfigManager \
+    ChjAccount \
+    LiAutoTripService \
+    ChjXmode \
+    XiRang \
+    LiDownloadProvider \
+    LiOpenLink \
+    ChjOneMap \
+    ChjEid \
+    TaskMaster \
+    ChjVoiceService \
+    X01MediaCenter \
+    TuningMaster \
+    LiBrowser \
+    VoiceSpace \
+    DataCollection \
+    CarSOAService \
+    LiDisCharger \
+    Biometrics \
+    LixiangStubProviders
+
+LIXIANG_DIR := device/carmedia/lixiang
+# Шрифты головы: RustUI лаунчера грузит LiOSFont-*.ttf из /system/fonts по имени и падает без них
+PRODUCT_COPY_FILES += $(foreach f,$(wildcard $(LIXIANG_DIR)/fonts/*.ttf),$(f):$(TARGET_COPY_OUT_SYSTEM)/fonts/$(notdir $(f)))
+# compat-классы Lixiang в boot classpath (см. Android.bp), после android.car
+PRODUCT_PACKAGES += lixiang-compat
+PRODUCT_BOOT_JARS += lixiang-compat
+# carmedia (круг 51): см. Android.bp, модуль libomsclient. В boot classpath, иначе голосовой помощник
+# падает на NoClassDefFoundError OmsClientManager$$OmsDataCallback и перезапускается каждые 4 секунды.
+PRODUCT_PACKAGES += libomsclient
+PRODUCT_BOOT_JARS += libomsclient
+# carmedia (круг 56): см. Android.bp, модуль librtidds. Нужны ОБЕ строки: без PRODUCT_PACKAGES
+# файл не установится в /system/framework, а BOOTCLASSPATH ссылается именно на файл.
+PRODUCT_PACKAGES += librtidds
+PRODUCT_BOOT_JARS += librtidds
+# carmedia (круг 71): см. Android.bp, модуль libLiSDKCamera. Классы com.lixiang.camera.*, без них
+# голосовой помощник падает на NoClassDefFoundError LiCameraEventCallbacks в initVisionWakeup
+# и перезапускается каждые 3 секунды. Нужны ОБЕ строки, как и для librtidds.
+PRODUCT_PACKAGES += libLiSDKCamera
+PRODUCT_BOOT_JARS += libLiSDKCamera
+# Нативные библиотеки из /system/lib64 головы, которых нет в AOSP (DDS, protobuf, lua, opencv, diag и др.):
+# их грузят DataCollection, DataCenter и прочие службы. Без vendor-зависимых (qti, ais, python).
+PRODUCT_COPY_FILES += $(foreach f,$(wildcard $(LIXIANG_DIR)/lib64/car/*.so),$(f):$(TARGET_COPY_OUT_SYSTEM)/lib64/$(notdir $(f)))
+# заглушка libligraphic.so (см. lib64/libligraphic-stub.c), иначе лаунчер не грузит libinterface.so
+PRODUCT_COPY_FILES += \
+    $(LIXIANG_DIR)/lib64/libligraphic.so:$(TARGET_COPY_OUT_SYSTEM)/lib64/libligraphic.so \
+    $(LIXIANG_DIR)/framework/lixiang-framework.jar:$(TARGET_COPY_OUT_SYSTEM)/framework/lixiang-framework.jar \
+    $(LIXIANG_DIR)/framework/com.lixiang.lass.framework.jar:$(TARGET_COPY_OUT_SYSTEM)/framework/com.lixiang.lass.framework.jar \
+    $(LIXIANG_DIR)/framework/liauto.carengine.jar:$(TARGET_COPY_OUT_SYSTEM)/framework/liauto.carengine.jar \
+    $(LIXIANG_DIR)/framework/liauto-opensdk-core-library.jar:$(TARGET_COPY_OUT_SYSTEM)/framework/liauto-opensdk-core-library.jar \
+    $(LIXIANG_DIR)/framework/lixiang-automotive-service-container.jar:$(TARGET_COPY_OUT_SYSTEM)/framework/lixiang-automotive-service-container.jar \
+    $(LIXIANG_DIR)/framework/lixiang-automotive-service-core.jar:$(TARGET_COPY_OUT_SYSTEM)/framework/lixiang-automotive-service-core.jar \
+    $(LIXIANG_DIR)/framework/liauto.CarSOAManager.jar:$(TARGET_COPY_OUT_SYSTEM)/framework/liauto.CarSOAManager.jar \
+    $(LIXIANG_DIR)/framework/mindui-effect-lib.jar:$(TARGET_COPY_OUT_SYSTEM)/framework/mindui-effect-lib.jar \
+    $(LIXIANG_DIR)/permissions/lixiang-libraries.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/lixiang-libraries.xml \
+    $(LIXIANG_DIR)/permissions/privapp-permissions-lixiang-common.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/privapp-permissions-lixiang-common.xml \
+    $(LIXIANG_DIR)/permissions/privapp-permissions-lixiang-hu.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/privapp-permissions-lixiang-hu.xml \
+    $(LIXIANG_DIR)/permissions/privapp-permissions-lixiang-systemui.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/privapp-permissions-lixiang-systemui.xml \
+    $(LIXIANG_DIR)/permissions/privapp-permissions-lixiang-launcher3.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/privapp-permissions-lixiang-launcher3.xml \
+    $(LIXIANG_DIR)/permissions/default-permissions-lixiang.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/default-permissions/default-permissions-lixiang.xml \
+    $(LIXIANG_DIR)/permissions/carmedia-managed-users.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/carmedia-managed-users.xml \
+    $(LIXIANG_DIR)/permissions/copilotSytemApp.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/copilotSytemApp.xml
+
+# Экран головы: 2880x1620 при плотности 160
+PRODUCT_PROPERTY_OVERRIDES += \
+    ro.sf.lcd_density=160
+
+# Своя шина данных вместо mesh-proxy + mesh-vss (их бинарников нет ни в одном дампе машины):
+# сервис слушает localhost:52600, говорит родным протоколом Lixiang и кормит оболочку
+# значениями из VHAL, то есть из панели Extended Controls эмулятора.
+PRODUCT_PACKAGES += LiMeshBridge limesh-signal-spec limesh-seed limesh-bus-signals-seed limesh-vhal-preset
+# CARMEDIA (круг 81): выше добавлены два новых модуля - нулевые заглушки под
+# 130 путей шины (bus-signals.txt) и пресет VHAL (preset-driving.tsv), раньше
+# то и другое доливал только screen.sh data с хоста.
+
+# CarEngine в boot classpath: без него приложения не грузят com.lixiang.carengine и остаются без данных
+PRODUCT_PACKAGES += liauto-carengine
+PRODUCT_BOOT_JARS += liauto-carengine
+
+# Классы свойств VHAL (android.hardware.automotive.vehicle.V2_0.VehicleProperty): их зовёт
+# статус-бар при логировании события свойства и падает без них. В boot classpath — видны всем.
+PRODUCT_PACKAGES += android.hardware.automotive.vehicle-V2.0-java
+PRODUCT_BOOT_JARS += android.hardware.automotive.vehicle-V2.0-java
+
+# Спецификация сигналов на родном пути машины: нативный VSS в DataCenter ищет её строго здесь,
+# иначе падает «Parse vss spec exception» и вся оболочка остаётся без данных.
+PRODUCT_COPY_FILES += \
+    $(LIXIANG_DIR)/limesh/assets/LiAutoXSignal.json:$(TARGET_COPY_OUT_SYSTEM)/mesh_services/mesh-vss/conf/app/LiAutoXSignal.json
+
+# carmedia: уровень API оболочки Lixiang, читает BuildExtra.Version; без файла каждый
+# вызов пишет FileNotFoundException и лог захлёбывается.
+PRODUCT_COPY_FILES += \
+    $(LIXIANG_DIR)/etc/lass/com.lixiang.lass.api.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/lass/com.lixiang.lass.api.xml
+
+# carmedia (круг 60): данные голосового движка из дампа настоящей машины, 1,2 ГБ, 2809 файлов.
+# Без них процесс синтеза речи падает в цикле на отсутствующем
+# /vendor/etc/voice/ssai/tts/acoustic_model/tokens.txt, а помощник не поднимается целиком.
+PRODUCT_COPY_FILES += $(foreach f,$(shell find $(LIXIANG_DIR)/etc/voice -type f 2>/dev/null),\
+    $(f):$(TARGET_COPY_OUT_VENDOR)/etc/voice/$(patsubst $(LIXIANG_DIR)/etc/voice/%,%,$(f)))
+
+# carmedia (круг 65): приложения машины для ящика приложений (шестая кнопка левого бара).
+# Панель показывает только те приложения, у чьей пусковой активити есть
+# meta-data system_screen_show=true (см. com.lixiang.applist.mode.LiAppFilter в Launcher8155F).
+# Без них в ящике рисуются только заголовки. Подробности в patch-r65.py.
+PRODUCT_PACKAGES += \
+    ChjBTPhone \
+    SSLink \
+    X01FMRadio \
+    DVR \
+    WirelessCast \
+    ShareScreen \
+    BluetoothMusic \
+    AppStore
+
+# carmedia (круг 70): готовые значки приложений из дампа машины, 770 файлов, 5,0 МБ.
+# Их читает ThemeManager (см. com.carmedia.theme.LogoLoader в lixiang-compat.jar) по путям вида
+# /system/media/theme/logo/<ключ>_<dark|light>_<форма>[_<кузов>].png. Без них три ярлыка нижнего
+# бара (круговой обзор, карта, настройки) рисуются заглушкой с восклицательным знаком, а в строке
+# Recent apps лаунчера у всех плиток один и тот же default_recent.
+PRODUCT_COPY_FILES += $(foreach f,$(shell find $(LIXIANG_DIR)/media/theme/logo -type f 2>/dev/null),\
+    $(f):$(TARGET_COPY_OUT_SYSTEM)/media/theme/logo/$(patsubst $(LIXIANG_DIR)/media/theme/logo/%,%,$(f)))
+
+# carmedia (круг 67): пассажирский экран и HUD.
+# PsgLauncher встаёт на дополнительный экран стоковым путём AOSP: наш оверлей уже задаёт
+# config_secondaryHomePackage = com.lixiang.psglauncher и config_useSystemProvidedLauncherForSecondary,
+# а сам apk объявляет android.intent.category.SECONDARY_HOME.
+# HUD объявляет android.intent.category.HUD_HOME, которой в AOSP нет: ветку под неё добавляет
+# эта же правка в RootWindowContainer.java.
+# Сами экраны создаёт эмулятор по ключам hw.display1.* и hw.display2.* в config.ini AVD,
+# в образе для этого ничего делать не надо: гостевая служба com.android.emulator.multidisplay
+# уже стоит (она приходит из emulator_system.mk).
+# HUD зовёт ещё и классы com.lixiang.camera из libLiSDKCamera.jar; этот boot jar уже добавлен
+# кругом 71 выше, повторно его сюда не пишем (иначе дубль в PRODUCT_BOOT_JARS).
+PRODUCT_PACKAGES += PsgLauncher HUD
+
+# carmedia (круг 77): wpa_supplicant собран с CFI (external/wpa_supplicant_8 в cfi-common.mk), а его
+# private-библиотека lib_driver_cmd_simulated из goldfish без CFI. Косвенный вызов
+# wpa_s->driver->driver_cmd из StaIface::getMacAddressInternal роняет процесс в __cfi_check_fail,
+# wifi не поднимается, в образе нет сети, пассажирский лаунчер пишет "Load failed".
+# Собираем библиотеку тоже с CFI, как Google делает для bcmdhd, qcwcn и cuttlefish.
+PRODUCT_CFI_INCLUDE_PATHS += device/generic/goldfish/wifi/wpa_supplicant_8_lib
+
+# r113: оригинальный установщик предоставляется отдельно.
+PRODUCT_PACKAGES += PackageInstallerLixiang

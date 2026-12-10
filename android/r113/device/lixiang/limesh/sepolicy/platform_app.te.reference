@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: Apache-2.0
+# Приложения оболочки Lixiang находят мок-машину через ServiceManager.
+allow platform_app car_emulator_service:service_manager find;

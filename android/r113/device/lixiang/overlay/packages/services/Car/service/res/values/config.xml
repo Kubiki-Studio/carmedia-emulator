@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- carmedia: оверлей CarService для Playground -->
+<resources>
+    <!-- Демо-диалог «initial user notice» из kitchensink закрывал экран головы; пустая строка выключает -->
+    <string name="config_userNoticeUiService" translatable="false"></string>
+</resources>

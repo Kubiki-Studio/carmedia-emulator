@@ -1,0 +1,29 @@
+diff --git a/services/core/java/com/android/server/wm/WindowStateAnimator.java b/services/core/java/com/android/server/wm/WindowStateAnimator.java
+index 80c84ad6..580b3873 100644
+--- a/services/core/java/com/android/server/wm/WindowStateAnimator.java
++++ b/services/core/java/com/android/server/wm/WindowStateAnimator.java
+@@ -28,6 +28,7 @@ import static android.view.WindowManager.LayoutParams.PRIVATE_FLAG_IS_ROUNDED_CO
+ import static android.view.WindowManager.LayoutParams.TYPE_APPLICATION_STARTING;
+ import static android.view.WindowManager.LayoutParams.TYPE_BASE_APPLICATION;
+ import static android.view.WindowManager.LayoutParams.TYPE_INPUT_METHOD;
++import static android.view.WindowManager.LayoutParams.TYPE_LAUNCHPAD;
+ import static android.view.WindowManager.LayoutParams.TYPE_WALLPAPER;
+ import static android.view.WindowManager.TRANSIT_NONE;
+ 
+@@ -808,6 +809,16 @@ class WindowStateAnimator {
+ 
+         w.calculatePolicyCrop(mSystemDecorRect);
+ 
++        // Clip the app grid at the dock without resizing its full-size buffer.
++        if (w.mAttrs.type == TYPE_LAUNCHPAD && displayContent.isDefaultDisplay) {
++            final DisplayFrames frames = w.getDisplayFrames(displayContent.mDisplayFrames);
++            final int stableBottomInWindow = frames.mStable.bottom - w.getFrameLw().top;
++            if (stableBottomInWindow > 0
++                    && stableBottomInWindow < mSystemDecorRect.bottom) {
++                mSystemDecorRect.bottom = stableBottomInWindow;
++            }
++        }
++
+         if (DEBUG_WINDOW_CROP) Slog.d(TAG, "Applying decor to crop win=" + w + " mDecorFrame="
+                 + w.getDecorFrame() + " mSystemDecorRect=" + mSystemDecorRect);
+ 

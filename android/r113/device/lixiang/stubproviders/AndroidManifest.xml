@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Заглушки ContentProvider'ов Lixiang, которых нет без родного CarService (LiCarDiagManager подписывается на
+     content://com.lixiang.car.diag.store.licardiaginfostore и без него роняет carsettings). Пустые курсоры на любой запрос. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.carmedia.stubproviders" android:sharedUserId="android.uid.system">
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <application android:label="CarMedia stub providers" android:directBootAware="true">
+        <!-- carmedia (круг 59): адреса перечислены через точку с запятой, один провайдер обслуживает все.
+             licardiaginfostore  - диагностика, отдаёт VIN и сведения о машине через call() GET_vi;
+             appstore            - магазин приложений, без него голосовой помощник падает на
+                                   SecurityException в TaskDataObserver.registerCallback;
+             helpcenter          - справочный центр;
+             car.serviceunit     - служебный блок машины. -->
+        <provider android:name=".StubProvider"
+            android:authorities="com.lixiang.car.diag.store.licardiaginfostore;com.lixiang.appstore.data.db.MainProvider;com.lixiang.car.helpcenter;car.serviceunit"
+            android:exported="true" android:multiprocess="false" android:directBootAware="true" />
+        <receiver android:name=".BootReceiver" android:exported="true" android:directBootAware="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

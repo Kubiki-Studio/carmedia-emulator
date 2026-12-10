@@ -1,0 +1,103 @@
+diff --git a/service/src/com/android/car/audio/CarAudioDynamicRouting.java b/service/src/com/android/car/audio/CarAudioDynamicRouting.java
+index 6b49bf8..8006fe4 100644
+--- a/service/src/com/android/car/audio/CarAudioDynamicRouting.java
++++ b/service/src/com/android/car/audio/CarAudioDynamicRouting.java
+@@ -46,52 +46,60 @@ final class CarAudioDynamicRouting {
+             AudioAttributes.USAGE_NOTIFICATION_RINGTONE
+     };
+ 
++    // carmedia (круг 80): один микс на адрес. Нативный AudioPolicyMixCollection::registerMix
++    // отвечает BAD_VALUE на второй микс для того же адреса, и registerAudioPolicy падает целиком.
++    // В разметке машины BUS00_MEDIA стоит в группах music и media_front главной зоны и ещё в зоне
++    // ai glasses. Внутри зоны правила всех групп с одним адресом сливаются в один микс, в следующих
++    // зонах уже занятый адрес микса не получает. Порядок миксов прежний: зоны по номеру, группы по
++    // порядку, поэтому общие usage (медиа у media_rear) достаются первой группе, как и раньше.
+     static void setupAudioDynamicRouting(AudioPolicy.Builder builder,
+             SparseArray<CarAudioZone> carAudioZones) {
++        java.util.Set<String> usedAddresses = new java.util.HashSet<>();
+         for (int i = 0; i < carAudioZones.size(); i++) {
+             CarAudioZone zone = carAudioZones.valueAt(i);
++            java.util.Map<String, CarAudioDeviceInfo> infos = new java.util.LinkedHashMap<>();
++            java.util.Map<String, java.util.Set<Integer>> usagesByAddress =
++                    new java.util.LinkedHashMap<>();
+             for (CarVolumeGroup group : zone.getVolumeGroups()) {
+-                setupAudioDynamicRoutingForGroup(group, builder);
++                for (String address : group.getAddresses()) {
++                    if (usedAddresses.contains(address)) {
++                        Log.w(CarLog.TAG_AUDIO, "Address " + address + " of zone " + zone.getId()
++                                + " already has a mix in an earlier zone, skipping");
++                        continue;
++                    }
++                    infos.putIfAbsent(address, group.getCarAudioDeviceInfoForAddress(address));
++                    java.util.Set<Integer> usages = usagesByAddress.computeIfAbsent(address,
++                            k -> new java.util.LinkedHashSet<>());
++                    for (int carAudioContext : group.getContextsForAddress(address)) {
++                        for (int usage : CarAudioContext.getUsagesForContext(carAudioContext)) {
++                            usages.add(usage);
++                        }
++                    }
++                }
+             }
+-        }
+-    }
+-
+-    /**
+-     * Enumerates all physical buses in a given volume group and attach the mixing rules.
+-     * @param group {@link CarVolumeGroup} instance to enumerate the buses with
+-     * @param builder {@link AudioPolicy.Builder} to attach the mixing rules
+-     */
+-    private static void setupAudioDynamicRoutingForGroup(CarVolumeGroup group,
+-            AudioPolicy.Builder builder) {
+-        // Note that one can not register audio mix for same bus more than once.
+-        for (String address : group.getAddresses()) {
+-            boolean hasContext = false;
+-            CarAudioDeviceInfo info = group.getCarAudioDeviceInfoForAddress(address);
+-            AudioFormat mixFormat = new AudioFormat.Builder()
+-                    .setSampleRate(info.getSampleRate())
+-                    .setEncoding(info.getEncodingFormat())
+-                    .setChannelMask(info.getChannelCount())
+-                    .build();
+-            AudioMixingRule.Builder mixingRuleBuilder = new AudioMixingRule.Builder();
+-            for (int carAudioContext : group.getContextsForAddress(address)) {
+-                hasContext = true;
+-                int[] usages = CarAudioContext.getUsagesForContext(carAudioContext);
+-                for (int usage : usages) {
+-                    AudioAttributes attributes = buildAttributesWithUsage(usage);
+-                    mixingRuleBuilder.addRule(attributes,
+-                            AudioMixingRule.RULE_MATCH_ATTRIBUTE_USAGE);
++            for (java.util.Map.Entry<String, java.util.Set<Integer>> e
++                    : usagesByAddress.entrySet()) {
++                String address = e.getKey();
++                usedAddresses.add(address);
++                if (e.getValue().isEmpty()) {
++                    // It's a valid case that an audio output address is defined in
++                    // audio_policy_configuration and no context is assigned to it.
++                    // In such case, do not build a policy mix with zero rules.
++                    continue;
+                 }
+-                if (Log.isLoggable(CarLog.TAG_AUDIO, Log.DEBUG)) {
+-                    Log.d(CarLog.TAG_AUDIO, String.format(
+-                            "Address: %s AudioContext: %s sampleRate: %d channels: %d usages: %s",
+-                            address, carAudioContext, info.getSampleRate(), info.getChannelCount(),
+-                            Arrays.toString(usages)));
++                CarAudioDeviceInfo info = infos.get(address);
++                AudioFormat mixFormat = new AudioFormat.Builder()
++                        .setSampleRate(info.getSampleRate())
++                        .setEncoding(info.getEncodingFormat())
++                        .setChannelMask(info.getChannelCount())
++                        .build();
++                AudioMixingRule.Builder mixingRuleBuilder = new AudioMixingRule.Builder();
++                for (int usage : e.getValue()) {
++                    mixingRuleBuilder.addRule(buildAttributesWithUsage(usage),
++                            AudioMixingRule.RULE_MATCH_ATTRIBUTE_USAGE);
+                 }
+-            }
+-            if (hasContext) {
+-                // It's a valid case that an audio output address is defined in
+-                // audio_policy_configuration and no context is assigned to it.
+-                // In such case, do not build a policy mix with zero rules.
++                Log.i(CarLog.TAG_AUDIO, "carmedia mix: zone " + zone.getId() + " address "
++                        + address + " usages " + e.getValue());
+                 AudioMix audioMix = new AudioMix.Builder(mixingRuleBuilder.build())
+                         .setFormat(mixFormat)
+                         .setDevice(info.getAudioDeviceInfo())

@@ -1,0 +1,12 @@
+# AOSP project path	Patch filename
+build/make	build-boot-jars.patch
+device/generic/goldfish	goldfish.patch
+frameworks/base	frameworks-surface-compat.patch
+frameworks/base	frameworks-imageview-compat.patch
+frameworks/base	frameworks-launchpad-crop.patch
+frameworks/base	frameworks-app-compat.patch
+hardware/interfaces	hardware-arm64.patch
+hardware/interfaces	vhal-local-config.patch
+packages/services/Car	car-listener-compat.patch
+packages/services/Car	car-audio-api-compat.patch
+packages/services/Car	car-audio-address-mix.patch

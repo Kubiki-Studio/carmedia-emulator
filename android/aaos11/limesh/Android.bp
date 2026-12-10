@@ -1,0 +1,40 @@
+// Мост данных Lixiang: свой mesh-vss на localhost:52600 в образе Playground.
+android_app {
+    name: "LiMeshBridge",
+    srcs: [
+        "src/**/*.java",
+        "core/**/*.java",
+    ],
+    manifest: "AndroidManifest.xml",
+    platform_apis: true,
+    certificate: "platform",
+    privileged: true,
+    libs: ["android.car"],
+    required: ["limesh-signal-spec", "limesh-seed", "limesh-vhal-preset"],
+    optimize: {
+        enabled: false,
+    },
+}
+
+prebuilt_etc {
+    name: "limesh-signal-spec",
+    src: "assets/test-signals.json",
+    filename: "test-signals.json",
+    sub_dir: "limesh",
+}
+
+prebuilt_etc {
+    name: "limesh-seed",
+    src: "assets/seed.json",
+    filename: "limesh-seed.json",
+}
+
+// CARMEDIA (круг 81): свойства VHAL (скорость, передача, пробег, шины, климат и т.д.),
+// раньше их выставлял только car-ctl.py preset с хоста. Тот же sub_dir, что и у
+// test-signals.json, применяется VhalBridge при подключении к Car (см. VhalBridge.java).
+prebuilt_etc {
+    name: "limesh-vhal-preset",
+    src: "assets/vhal-preset.tsv",
+    filename: "vhal-preset.tsv",
+    sub_dir: "limesh",
+}

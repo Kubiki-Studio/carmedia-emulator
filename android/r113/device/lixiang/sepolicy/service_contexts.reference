@@ -1,0 +1,2 @@
+chj.binder.datacollection                 u:object_r:datacollection_service:s0
+chj.dcs.manager                           u:object_r:chj_dcs_manager_service:s0
