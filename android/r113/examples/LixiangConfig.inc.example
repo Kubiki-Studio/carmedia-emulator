@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Synthetic global vendor INT32 (group 0x2, area 0x01, type 0x0040).
+// Test fixture only. Not a Li Auto property and not a replacement for its matrix.
+        {.config = {.prop = 0x2140f012,
+                    .access = VehiclePropertyAccess::READ_WRITE,
+                    .changeMode = VehiclePropertyChangeMode::ON_CHANGE},
+         .initialValue = {.int32Values = {0}}},

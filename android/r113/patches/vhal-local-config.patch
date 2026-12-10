@@ -1,0 +1,11 @@
+diff --git a/automotive/vehicle/2.0/default/impl/vhal_v2_0/DefaultConfig.h b/automotive/vehicle/2.0/default/impl/vhal_v2_0/DefaultConfig.h
+--- a/automotive/vehicle/2.0/default/impl/vhal_v2_0/DefaultConfig.h
++++ b/automotive/vehicle/2.0/default/impl/vhal_v2_0/DefaultConfig.h
+@@ -193,6 +193,7 @@ struct ConfigDeclaration {
+ };
+ 
+ const ConfigDeclaration kVehicleProperties[]{
++#include "LixiangConfig.inc"  // Supplied locally for the OEM product.
+         {.config =
+                  {
+                          .prop = toInt(VehicleProperty::INFO_FUEL_CAPACITY),
