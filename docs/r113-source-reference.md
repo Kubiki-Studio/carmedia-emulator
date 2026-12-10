@@ -30,8 +30,9 @@
 | `device-carmedia-lixiang-payload-r112.tar.zst` | 2 368 522 766 | `a801f91f24341465cbcf686238c87f339e63b1700cf7d2c807c8d32b66b4df56` |
 | `frameworks-base-untracked-r112-clean.tgz` | 536 059 | `0556dabeadbb21cb180fc4e31e9db60121c4bbbdd0d32e08f732d897df5d431a` |
 | `product-origin/LixiangConfig.inc` | 380 978 | `75a6d2a0936bfe1ee85fce40e59e48c3e5559f8751105450c874389dbe4ba1a9` |
+| `apps-PackageInstaller-original.apk` | 2 242 032 | `602d352262974f69e7b36ddac9394f4a71c89b35d59587eca960d0fdf1e54fed` (положить в `device/carmedia/lixiang/apps/PackageInstaller.apk`) |
 | `payload-ksums.txt` | — | первая строка сверяет payload-архив, вторая — framework-архив, третья — конфиг VHAL |
-| `KIT.md` | — | `5da99ab2c2eca34a3623a5b03898247f497bdc623bafba30c5814b32353b427e` |
+| `KIT.md` | — | `657b571c51a3f0a1b40655cdcf2e0731ddb44376862bbddea16fccd2cdb833a1` |
 
 Payload распаковывается в корень checkout и даёт `device/carmedia/lixiang`
 целиком (3938 файла, пути от `device/`); отдельные файлы затем проверяются
