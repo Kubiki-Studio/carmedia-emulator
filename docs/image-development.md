@@ -14,6 +14,8 @@ aosp="$HOME/src/aosp-aaos11"
 
 `sync` использует [манифест с закреплёнными ревизиями](../android/r113/aosp-manifest-r112.xml). `prepare` накладывает публичные патчи и раскладывает продукт в `device/kubiki/aaos11`. Запускайте `sync` для нового дерева или для повторения незавершённой загрузки, а не поверх своей работы. Не используйте основной SDK/AVD для первого запуска образа.
 
+Для среды Li Auto возьмите [kit входов](r113-source-reference.md#готовый-набор-входов-kit-на-яндекс-диске) с Яндекс Диска вместо `prepare`: sync → распаковка payload → `android/oem-chain/apply-oem-chain.sh`.
+
 ## 2. Внесите и сохраните изменение
 
 - **VSS / мост:** правьте [`android/aaos11/limesh`](../android/aaos11/limesh) в community-репозитории. Данные в `assets` тестовые. После правки синхронизируйте свою копию в `device/kubiki/aaos11` и запустите `./scripts/tests/test-limesh.sh`.
