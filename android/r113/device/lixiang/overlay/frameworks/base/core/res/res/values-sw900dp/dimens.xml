@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Те же значения для квалификатора, в котором AOSP переопределяет ресурс: иначе RRO проигрывает более точной конфигурации базы -->
+<resources>
+    <dimen name="navigation_bar_height">180dp</dimen>
+    <dimen name="navigation_bar_height_landscape">180dp</dimen>
+    <!-- carmedia (круг 87b): как в framework-res машины. Окно нижней панели на весь экран,
+         вставка остаётся navigation_bar_height. Без этого Rust-док сжимался в полоску. -->
+    <dimen name="navigation_bar_frame_height">1620dp</dimen>
+    <dimen name="navigation_bar_frame_height_landscape">1620dp</dimen>
+</resources>

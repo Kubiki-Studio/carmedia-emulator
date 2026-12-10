@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Размеры фреймворка как в прошивке машины HU_SS2MAXF (сгенерировано из aapt2 dump framework-res, только отличающиеся значения) -->
+<resources>
+    <dimen name="config_dialogCornerRadius">16dp</dimen>
+    <dimen name="config_highResTaskSnapshotScale">0.8</dimen>
+    <dimen name="config_lowResTaskSnapshotScale">0.4</dimen>
+    <dimen name="config_scrollbarSize">6dp</dimen>
+    <dimen name="config_viewConfigurationTouchSlop">30dp</dimen>
+    <dimen name="lock_pattern_dot_size">20dp</dimen>
+    <dimen name="media_notification_action_button_size">36dp</dimen>
+    <dimen name="media_notification_actions_padding_bottom">0dp</dimen>
+    <dimen name="navigation_bar_height">180dp</dimen>
+    <dimen name="navigation_bar_height_landscape">180dp</dimen>
+    <!-- carmedia (круг 87b): как в framework-res машины. Окно нижней панели на весь экран,
+         вставка остаётся navigation_bar_height. Без этого Rust-док сжимался в полоску. -->
+    <dimen name="navigation_bar_frame_height">1620dp</dimen>
+    <dimen name="navigation_bar_frame_height_landscape">1620dp</dimen>
+    <dimen name="notification_action_list_height">76dp</dimen>
+    <dimen name="notification_big_picture_max_height">1600dp</dimen>
+    <dimen name="notification_big_picture_max_height_low_ram">1600dp</dimen>
+    <dimen name="notification_big_picture_max_width">1000dp</dimen>
+    <dimen name="notification_big_picture_max_width_low_ram">1000dp</dimen>
+    <dimen name="notification_content_margin_end">24dp</dimen>
+    <dimen name="notification_content_margin_start">24dp</dimen>
+    <dimen name="notification_content_margin_top">55dp</dimen>
+    <dimen name="notification_expand_button_padding_top">0dp</dimen>
+    <dimen name="notification_header_app_name_margin_start">6dp</dimen>
+    <dimen name="notification_header_expand_icon_size">55dp</dimen>
+    <dimen name="notification_header_height">58dp</dimen>
+    <dimen name="notification_header_icon_margin_end">10dp</dimen>
+    <dimen name="notification_header_icon_size">24dp</dimen>
+    <dimen name="notification_header_padding_bottom">0dp</dimen>
+    <dimen name="notification_header_padding_top">0dp</dimen>
+    <dimen name="notification_header_separating_margin">6dp</dimen>
+    <dimen name="notification_media_image_max_height">250dp</dimen>
+    <dimen name="notification_media_image_max_width">250dp</dimen>
+    <dimen name="notification_progress_bar_height">25dp</dimen>
+    <dimen name="notification_progress_margin_top">16dp</dimen>
+    <dimen name="notification_right_icon_size">76dp</dimen>
+    <dimen name="notification_subtext_size">26sp</dimen>
+    <dimen name="notification_text_margin_top">0dp</dimen>
+    <dimen name="notification_text_size">26sp</dimen>
+    <dimen name="notification_title_text_size">32sp</dimen>
+    <dimen name="status_bar_height">80dp</dimen>
+    <dimen name="status_bar_height_landscape">80dp</dimen>
+    <dimen name="status_bar_height_portrait">80dp</dimen>
+    <dimen name="status_bar_icon_size">32dp</dimen>
+    <dimen name="status_bar_system_icon_size">32dp</dimen>
+    <dimen name="toast_y_offset">80dp</dimen>
+</resources>

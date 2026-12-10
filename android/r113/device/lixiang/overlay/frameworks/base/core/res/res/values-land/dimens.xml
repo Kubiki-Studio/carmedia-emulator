@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Те же значения для квалификатора, в котором AOSP переопределяет ресурс: иначе RRO проигрывает более точной конфигурации базы -->
+<resources>
+    <dimen name="status_bar_height">80dp</dimen>
+</resources>

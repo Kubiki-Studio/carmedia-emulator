@@ -1,0 +1,569 @@
+// carmedia: приложения главного экрана головы Lixiang, взятые с машины HU_SS2MAXF и
+// переподписанные платформенным ключом этой сборки (им же подписан framework).
+
+android_app_import {
+    name: "LiSideBarFront",
+    apk: "apps/LiSideBarFront.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+    overrides: ["CarLauncher"],
+}
+
+android_app_import {
+    name: "LiSystemUI",
+    apk: "apps/LiSystemUI.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app_import {
+    name: "Launcher8155F",
+    apk: "apps/Launcher8155F.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app_import {
+    name: "NavigationBar",
+    apk: "apps/NavigationBar.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+    // нижняя панель и климат Lixiang вместо AOSP CarHvacApp
+    overrides: ["CarHvacApp"],
+}
+
+android_app_import {
+    name: "LiCarSystemUI",
+    apk: "apps/LiCarSystemUI.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+    overrides: ["CarSystemUI"],
+}
+
+android_app_import {
+    name: "SystemWidgets",
+    apk: "apps/SystemWidgets.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app_import {
+    name: "mindui-res",
+    apk: "apps/mindui-res.apk",
+    certificate: "platform",
+    privileged: false,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app_import {
+    name: "RustUIResourceService",
+    apk: "apps/RustUIResourceService.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app_import {
+    name: "VehicleCentreService",
+    apk: "apps/VehicleCentreService.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app_import {
+    name: "CarControlService",
+    apk: "apps/CarControlService.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app_import {
+    name: "ChjCarSettings",
+    apk: "apps/ChjCarSettings.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+// carmedia: классы framework и car-lib головы Lixiang, которых нет в AOSP 11 (дельта, собранная
+// playground/lixiang/compat/build-compat.sh плюс дельта android.car.jar), как boot jar: на машине они в
+// boot classpath, и приложения (LiCarSystemUI и др.) берут их без uses-library.
+// carmedia (круг 51): библиотека системы наблюдения за салоном. Её зовёт голосовой помощник через
+// com.lixiang.vrc.vision.OmsEventManager и без неё падает в цикле, унося за собой поток лога.
+// На машине она в boot classpath и приложения берут её без uses-library, поэтому не как shared library.
+// carmedia (круг 56): java-часть шины RTI Connext DDS, 657 классов com.rti.*, вытащено из
+// framework.jar настоящей машины. Нативные библиотеки DDS в образе уже есть. Без этой библиотеки
+// рендерер трёхмерной машины ChjEid падает на DomainParticipantFactoryImpl not found on class path.
+// В boot classpath, потому что приложения зовут эти классы без uses-library, как и на машине.
+dex_import {
+    name: "librtidds",
+    jars: ["framework/librtidds.jar"],
+}
+
+dex_import {
+    name: "libomsclient",
+    jars: ["framework/libomsclient.jar"],
+}
+
+dex_import {
+    name: "lixiang-compat",
+    jars: ["framework/lixiang-compat.jar"],
+}
+
+// carmedia (круг 71): SDK камер салона Lixiang, 40 классов com.lixiang.camera.*, вытащено из
+// /system/framework/libLiSDKCamera.jar настоящей машины. Голосовой помощник при запуске зовёт
+// AcousticBackendProxy.initVisionWakeup и падает на
+// NoClassDefFoundError Lcom/lixiang/camera/LiCameraEventCallbacks;, перезапускаясь по кругу.
+// В boot classpath, потому что приложение зовёт эти классы без uses-library, как и на машине
+// (там рядом с jar лежит boot-libLiSDKCamera.vdex).
+dex_import {
+    name: "libLiSDKCamera",
+    jars: ["framework/libLiSDKCamera.jar"],
+}
+
+// carmedia: платформенные службы головы (хост служб lass, датацентр, конфиг машины, TPU, аккаунт, загрузчик,
+// поездки, X-режим): UI-приложения биндятся к ним, без них часть экранов пуста или падает.
+
+android_app_import {
+    name: "LassServer",
+    apk: "apps/LassServer.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app_import {
+    name: "DataCenter",
+    apk: "apps/DataCenter.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app_import {
+    name: "DataCollection",
+    apk: "apps/DataCollection.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app_import {
+    name: "VehicleConfigManager",
+    apk: "apps/VehicleConfigManager.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app_import {
+    name: "ChjAccount",
+    apk: "apps/ChjAccount.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app_import {
+    name: "LiAutoTripService",
+    apk: "apps/LiAutoTripService.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app_import {
+    name: "ChjXmode",
+    apk: "apps/ChjXmode.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app_import {
+    name: "XiRang",
+    apk: "apps/XiRang.apk",
+    certificate: "platform",
+    privileged: false,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app_import {
+    name: "LiDownloadProvider",
+    apk: "apps/LiDownloadProvider.apk",
+    certificate: "platform",
+    privileged: false,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+// carmedia: openshare/openlink: сессии для LiDownloadProvider и других
+android_app_import {
+    name: "LiOpenLink",
+    apk: "apps/LiOpenLink.apk",
+    certificate: "platform",
+    privileged: false,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+// carmedia (круг 51): рендерер трёхмерной модели машины (Unity/IL2CPP, только arm64-v8a).
+// К нему привязывается com.lixiang.eid.sdk.EidCardView внутри MapEidCardActivity приложения
+// карты. Без него левая карточка вечно показывает "Loading...", а поле скорости и передачи "--".
+android_app_import {
+    name: "ChjEid",
+    apk: "apps/ChjEid.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app_import {
+    name: "ChjOneMap",
+    apk: "apps/ChjOneMap.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app_import {
+    name: "TaskMaster",
+    apk: "apps/TaskMaster.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app_import {
+    name: "ChjVoiceService",
+    apk: "apps/ChjVoiceService.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app_import {
+    name: "X01MediaCenter",
+    apk: "apps/X01MediaCenter.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app_import {
+    name: "TuningMaster",
+    apk: "apps/TuningMaster.apk",
+    certificate: "platform",
+    privileged: false,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app_import {
+    name: "LiBrowser",
+    apk: "apps/LiBrowser.apk",
+    certificate: "platform",
+    privileged: false,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app_import {
+    name: "VoiceSpace",
+    apk: "apps/VoiceSpace.apk",
+    certificate: "platform",
+    privileged: false,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+// Заглушки провайдеров Lixiang (см. stubproviders/AndroidManifest.xml)
+android_app {
+    name: "LixiangStubProviders",
+    srcs: ["stubproviders/src/**/*.java"],
+    manifest: "stubproviders/AndroidManifest.xml",
+    certificate: "platform",
+    platform_apis: true,
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+// CarEngine головы: приложения оболочки (LiSystemUI, лаунчер, климат) вызывают его классы,
+// но в наших APK нет uses-library, поэтому кладём jar в boot classpath — так классы видны всем.
+dex_import {
+    name: "liauto-carengine",
+    jars: ["framework/liauto.carengine.jar"],
+}
+
+android_app_import {
+    name: "VehicleHealth",
+    apk: "apps/vehiclehealth.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app_import {
+    name: "WeatherServer",
+    apk: "apps/WeatherServer.apk",
+    certificate: "platform",
+    privileged: false,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app_import {
+    name: "ChjTeeProxy",
+    apk: "apps/ChjTeeProxy.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+
+android_app_import {
+    name: "CarSOAService",
+    apk: "apps/CarSOAService.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app_import {
+    name: "LiDisCharger",
+    apk: "apps/LiDisCharger.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app_import {
+    name: "Biometrics",
+    apk: "apps/Biometrics.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+// carmedia (круг 65): телефон по Bluetooth, заводская клетка экран 0 x2 y1.
+// Пакет com.chehejia.car.btphone, метка system_screen_show=true на пусковой активити (проверено aapt2),
+// из дампа system/system/priv-app/ChjBTPhone.
+android_app_import {
+    name: "ChjBTPhone",
+    apk: "apps/ChjBTPhone.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+// carmedia (круг 65): связь с телефоном, заводская клетка экран 2 x1 y0.
+// Пакет com.lixiang.sslink, метка system_screen_show=true на пусковой активити (проверено aapt2),
+// из дампа system/system/priv-app/SSLink.
+android_app_import {
+    name: "SSLink",
+    apk: "apps/SSLink.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+// carmedia (круг 65): радио, заводская клетка экран 1 x5 y0.
+// Пакет com.lixiang.fmradio, метка system_screen_show=true на пусковой активити (проверено aapt2),
+// из дампа system/system/priv-app/X01FMRadio.
+android_app_import {
+    name: "X01FMRadio",
+    apk: "apps/X01FMRadio.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+// carmedia (круг 65): видеорегистратор, заводская клетка экран 0 x4 y0.
+// Пакет com.lixiang.car.dvr, метка system_screen_show=true на пусковой активити (проверено aapt2),
+// из дампа system/system/app/DVR.
+android_app_import {
+    name: "DVR",
+    apk: "apps/DVR.apk",
+    certificate: "platform",
+    privileged: false,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+// carmedia (круг 65): беспроводная трансляция, заводская клетка экран 1 x4 y2.
+// Пакет com.lixiang.wirelesscast, метка system_screen_show=true на пусковой активити (проверено aapt2),
+// из дампа system/system/priv-app/WirelessCast.
+android_app_import {
+    name: "WirelessCast",
+    apk: "apps/WirelessCast.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+// carmedia (круг 65): показ экрана, заводская клетка экран 1 x5 y2.
+// Пакет com.lixiang.sharescreen, метка system_screen_show=true на пусковой активити (проверено aapt2),
+// из дампа system/system/priv-app/ShareScreen.
+android_app_import {
+    name: "ShareScreen",
+    apk: "apps/ShareScreen.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+// carmedia (круг 65): музыка по Bluetooth, заводская клетка экран 1 x3 y0.
+// Пакет com.lixiang.car.bluetoothmusic, метка system_screen_show=true на пусковой активити (проверено aapt2),
+// из дампа system/system/app/BluetoothMusic.
+android_app_import {
+    name: "BluetoothMusic",
+    apk: "apps/BluetoothMusic.apk",
+    certificate: "platform",
+    privileged: false,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+// carmedia (круг 65): магазин приложений, заводская клетка экран 1 x0 y1; заодно должен убрать строку 'appstore not exist,unlawful register'.
+// Пакет com.lixiang.appstore, метка system_screen_show=true на пусковой активити (проверено aapt2),
+// из дампа system/system/priv-app/AppStore.
+android_app_import {
+    name: "AppStore",
+    apk: "apps/AppStore.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+// carmedia (круг 67): пассажирский лаунчер, второй экран машины (на машине displayId 1,
+// shared-disp-5, 2880x1620). Пакет com.lixiang.psglauncher, activity-alias
+// com.lixiang.passenger.presentation.home.Launcher объявляет android.intent.category.SECONDARY_HOME,
+// а наш оверлей уже задаёт config_secondaryHomePackage = com.lixiang.psglauncher.
+// Из дампа system/system/priv-app/PsgLauncher, 62 653 166 байт.
+android_app_import {
+    name: "PsgLauncher",
+    apk: "apps/PsgLauncher.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+// carmedia (круг 67): проектор на лобовое стекло (на машине displayId 2, shared-disp-3, 800x300;
+// у нас 800x320, эмулятор не создаёт экран со стороной меньше 320).
+// Пакет com.lixiang.hud, activity com.lixiang.hud.HudActivity объявляет
+// android.intent.category.HUD_HOME; ветку под эту категорию добавляет эта же правка
+// в RootWindowContainer. Из дампа system/system/priv-app/HUD, 43 348 726 байт.
+android_app_import {
+    name: "HUD",
+    apk: "apps/HUD.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+// carmedia (круг 67): классы com.lixiang.camera, которые зовёт HUD, приходят из
+// libLiSDKCamera.jar. Его dex_import уже описан выше кругом 71, второй раз не объявляем.
+
+// r113: оригинальный установщик предоставляется отдельно.
+android_app_import {
+    name: "PackageInstallerLixiang",
+    apk: "apps/PackageInstaller.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+    overrides: ["PackageInstaller"],
+}

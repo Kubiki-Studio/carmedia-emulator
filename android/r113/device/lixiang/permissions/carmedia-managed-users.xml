@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- carmedia (круг 107): возможности, присутствующие в HU_SS2MAXF. -->
+<permissions>
+    <feature name="android.software.device_admin" />
+    <feature name="android.software.managed_users" />
+</permissions>

@@ -1,0 +1,2 @@
+# Preserve the pinned repo manifest byte-for-byte from the build snapshot.
+aosp-manifest-r112.xml whitespace=-blank-at-eol

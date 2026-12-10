@@ -1,0 +1,76 @@
+diff --git a/init.ranchu-net.sh b/init.ranchu-net.sh
+index a5d9acf..a32fff0 100755
+--- a/init.ranchu-net.sh
++++ b/init.ranchu-net.sh
+@@ -29,3 +29,14 @@ case "$my_ip" in
+     ;;
+ esac
+ 
++# carmedia (круг 95): пока вайфай идёт через mac80211_hwsim, не выходим.
++# ranchu-net объявлена oneshot, и init в Android 11 при выходе такой службы убивает всю её группу
++# процессов, в том числе демон createns, который держит пространство router. Его pid лежит в
++# /data/vendor/var/run/netns/router.pid, по нему execns входит в пространство, поэтому после его смерти
++# любой перезапуск netmgr или hostapd падал: "Cannot open network namespace 'router'".
++# Спящий цикл держит службу живой, init её группу не трогает, createns живёт до выключения.
++case "$wifi_hwsim" in
++    1) while true; do sleep 86400; done
++       ;;
++esac
++
+diff --git a/init.ranchu.rc b/init.ranchu.rc
+index 9be9885..89382d0 100644
+--- a/init.ranchu.rc
++++ b/init.ranchu.rc
+@@ -62,7 +62,8 @@ on boot
+     setprop ro.opengles.version ${ro.kernel.qemu.opengles.version}
+     setprop ro.zygote.disable_gl_preload 1
+ 
+-    setprop debug.stagefright.ccodec 0
++    # carmedia (круг 96): 4 вместо 0. OMX-службы в 64-битном образе нет, без Codec 2.0 кодеков нет вовсе.
++    setprop debug.stagefright.ccodec 4
+     setprop debug.stagefright.ccodec ${ro.kernel.qemu.media.ccodec}
+ 
+     setprop dalvik.vm.heapsize 192m
+diff --git a/manifest.xml b/manifest.xml
+index 8d8d572..38a4d92 100644
+--- a/manifest.xml
++++ b/manifest.xml
+@@ -86,19 +86,10 @@
+             <instance>default</instance>
+         </interface>
+     </hal>
+-    <hal format="hidl">
+-        <name>android.hardware.media.omx</name>
+-        <transport>hwbinder</transport>
+-        <version>1.0</version>
+-        <interface>
+-            <name>IOmx</name>
+-            <instance>default</instance>
+-        </interface>
+-        <interface>
+-            <name>IOmxStore</name>
+-            <instance>default</instance>
+-        </interface>
+-    </hal>
++    <!-- carmedia (круг 96): android.hardware.media.omx (IOmx, IOmxStore) убран. Служба
++         android.hardware.media.omx@1.0-service собирается только 32-битной, а продукт carmedia только
++         64-битный, поэтому в образ она не попадает. Объявленный, но не запущенный HAL вешал всех, кто
++         строит список кодеков (SoundPool, MediaPlayer). Кодеки даёт Codec 2.0 из media.swcodec. -->
+     <hal format="hidl">
+         <name>android.hardware.radio</name>
+         <transport>hwbinder</transport>
+diff --git a/radio/rild/rild_goldfish.legacy.rc b/radio/rild/rild_goldfish.legacy.rc
+index 6d2027c..e15461d 100644
+--- a/radio/rild/rild_goldfish.legacy.rc
++++ b/radio/rild/rild_goldfish.legacy.rc
+@@ -1,4 +1,9 @@
+-service ril-daemon /vendor/bin/hw/libgoldfish-rild
++# carmedia (круг 95): путь к библиотеке модема ключом -l. Legacy rc ставится, когда
++# PRODUCT_COMPATIBLE_PROPERTY=false (у arm64 не задан PRODUCT_SHIPPING_API_LEVEL), и такой rild читает
++# свойство rild.libpath, а arm64-vendor.mk задаёт только vendor.rild.libpath. Без ключа rild сразу
++# уходил в спящий цикл, IRadio/slot1 не появлялся, com.android.phone висел и ловил ANR.
++# Путь lib64: в этом дереве legacy rc получает только arm64.
++service ril-daemon /vendor/bin/hw/libgoldfish-rild -l /vendor/lib64/libgoldfish-ril.so
+     class main
+     user radio
+     group radio cache inet misc audio log readproc wakelock

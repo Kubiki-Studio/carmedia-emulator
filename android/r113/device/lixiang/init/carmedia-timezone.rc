@@ -1,0 +1,4 @@
+# carmedia (круг 98): часовой пояс эмулятора как у хоста. Эмулятор передаёт его в qemu.timezone,
+# а goldfish/init.ranchu.rc читает vendor.qemu.timezone, которого у нас нет. См. patch-r98-timezone.py.
+on property:qemu.timezone=*
+    setprop persist.sys.timezone ${qemu.timezone}
