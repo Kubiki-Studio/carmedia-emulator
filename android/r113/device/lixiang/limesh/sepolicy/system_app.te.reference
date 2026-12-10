@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: Apache-2.0
+# Наш мост (uid system, priv-app) публикует службу мок-машины.
+allow system_app car_emulator_service:service_manager { add find };
