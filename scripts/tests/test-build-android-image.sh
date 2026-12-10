@@ -52,13 +52,15 @@ EOF
 cat > "$tmp/bin/repo" <<'EOF'
 #!/usr/bin/env bash
 case "$*" in
-  'init -u https://android.googlesource.com/platform/manifest -b android-11.0.0_r48') touch .test-init ;;
-  'sync -c -j3 --fail-fast') test -f .test-init ;;
+  'init -u https://android.googlesource.com/platform/manifest -b android-11.0.0_r48') mkdir -p .repo/manifests ;;
+  'sync --no-manifest-update -m carmedia-pinned-aaos11.xml -c -j3 --fail-fast')
+    cmp "$TEST_MANIFEST" .repo/manifests/carmedia-pinned-aaos11.xml ;;
   *) exit 1 ;;
 esac
 EOF
 chmod +x "$tmp/bin/uname" "$tmp/bin/repo"
 export PATH="$tmp/bin:$PATH" JOBS=3
+export TEST_MANIFEST="$root/android/r113/aosp-manifest-r112.xml"
 checkout="$tmp/aosp"
 "$script" sync "$checkout"
 
@@ -99,14 +101,44 @@ cp "$tmp/car.before" "$repo/$file"
 mkdir "$checkout/build"
 cat > "$checkout/build/envsetup.sh" <<'EOF'
 lunch() {
-  [[ $1 == carmedia_aaos11_arm64-userdebug && -f device/kubiki/aaos11/BoardConfig.mk &&
-     -s device/kubiki/aaos11/limesh/assets/test-signals.json ]]
+  case "$1" in
+    carmedia_aaos11_arm64-userdebug) [[ -f device/kubiki/aaos11/BoardConfig.mk &&
+      -s device/kubiki/aaos11/limesh/assets/test-signals.json ]] ;;
+    carmedia_car_arm64-userdebug) [[ -s device/carmedia/lixiang/apps/PackageInstaller.apk ]] ;;
+    *) return 1 ;;
+  esac
 }
 m() { [[ $1 == -j3 ]]; }
 get_build_var() { [[ $1 == PRODUCT_OUT ]] && printf '%s\n' "$TEST_PRODUCT_OUT"; }
 EOF
 mv "$product/ramdisk-qemu.img.bak" "$product/ramdisk-qemu.img"
 export TEST_PRODUCT_OUT="$product"
+"$script" prepare "$checkout"
+"$script" prepare "$checkout"
+[[ -s $checkout/device/kubiki/aaos11/BoardConfig.mk ]]
 "$script" build "$checkout" "$tmp/open.zip"
 [[ -s $tmp/open.zip && -s $tmp/open.zip.sha256 ]]
 "$root/scripts/apply-aaos11-patches.sh" "$checkout"
+
+printf '\n# Local changes must not be overwritten.\n' >> "$checkout/device/kubiki/aaos11/BoardConfig.mk"
+cp "$checkout/device/kubiki/aaos11/BoardConfig.mk" "$tmp/board.before"
+if "$script" prepare "$checkout"; then
+  printf 'Locally modified product unexpectedly accepted\n' >&2
+  exit 1
+fi
+cmp "$tmp/board.before" "$checkout/device/kubiki/aaos11/BoardConfig.mk"
+
+oem="$tmp/oem tree"
+device="$oem/device/carmedia/lixiang"
+mkdir -p "$oem/build" "$device/apps"
+cp "$checkout/build/envsetup.sh" "$oem/build/envsetup.sh"
+printf 'PRODUCT_PACKAGES += PackageInstallerLixiang\n' > "$device/carmedia_car_arm64.mk"
+printf '    name: "PackageInstallerLixiang",\n' > "$device/Android.bp"
+if "$script" build-oem "$oem" "$tmp/r114.zip"; then
+  printf 'Missing OEM installer unexpectedly accepted\n' >&2
+  exit 1
+fi
+[[ ! -e $tmp/r114.zip ]]
+printf 'mock OEM installer input\n' > "$device/apps/PackageInstaller.apk"
+"$script" build-oem "$oem" "$tmp/r114.zip"
+[[ -s $tmp/r114.zip && -s $tmp/r114.zip.sha256 ]]
